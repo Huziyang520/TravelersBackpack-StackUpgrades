@@ -9,9 +9,9 @@
 
 package com.tbsu.stackupgrades.mixin;
 
+import com.tiviacz.travelersbackpack.inventory.menu.AbstractBackpackMenu;
 import com.tbsu.stackupgrades.util.ClickLimits;
 import com.tbsu.stackupgrades.util.StackUpgradesConfig;
-import com.tbsu.stackupgrades.util.StackLimits;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -27,19 +27,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
 
 /**
- * Shift-click transfer only merges stacks when {@code ItemStack#isStackable()} is
- * true, which is decided by the item's own max stack size. Items whose max size
- * is 1 therefore never merge into an upgraded backpack slot. While the move
- * targets backpack slots with a multiplier, they are treated as stackable.
+ * Click limits for oversized backpack stacks.
  * <p>
- * The click state is tracked on {@code clicked} rather than {@code doClick}:
- * Traveler's Backpack overrides {@code doClick} and does not always delegate to
- * it, while {@code clicked} is always the entry point.
+ * {@code AbstractContainerMenu} is shared by every container in the game, so each
+ * handler first checks that the menu really is a Traveler's Backpack one. Every
+ * other container keeps vanilla behaviour, and the calls redirected below stay
+ * free for other mods that inject into them.
+ * <p>
+ * The shift-click merge is not handled here: {@code BackpackBaseMenu} declares its
+ * own {@code moveItemStackTo}, so that copy is the one the backpack actually runs.
  */
 @Mixin(AbstractContainerMenu.class)
 public abstract class AbstractContainerMenuMixin {
@@ -47,42 +47,21 @@ public abstract class AbstractContainerMenuMixin {
     @Final
     public NonNullList<Slot> slots;
 
+    /** True only for the backpack menus; every handler bails out otherwise. */
     @Unique
-    private static final ThreadLocal<Boolean> tbstackupgrades$stackable = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
-    @Inject(method = "moveItemStackTo", at = @At("HEAD"))
-    private void tbstackupgrades$markRange(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection,
-                                           CallbackInfoReturnable<Boolean> cir) {
-        tbstackupgrades$stackable.set(StackUpgradesConfig.quickTransferStacking
-                && !stack.isEmpty()
-                && StackLimits.hasUpgradedSlot((AbstractContainerMenu) (Object) this, startIndex, endIndex));
-        ClickLimits.beginMove(stack);
-    }
-
-    @Inject(method = "moveItemStackTo", at = @At("RETURN"))
-    private void tbstackupgrades$clearRange(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection,
-                                            CallbackInfoReturnable<Boolean> cir) {
-        tbstackupgrades$stackable.remove();
-        ClickLimits.endMove();
-    }
-
-    @Redirect(method = "moveItemStackTo",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isStackable()Z"))
-    private boolean tbstackupgrades$treatAsStackable(ItemStack stack) {
-        return stack.isStackable() || tbstackupgrades$stackable.get();
-    }
-
-    /** Caps how much one shift click may move in total, see {@link ClickLimits#allowance}. */
-    @Redirect(method = "moveItemStackTo",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/inventory/Slot;getMaxStackSize(Lnet/minecraft/world/item/ItemStack;)I"))
-    private int tbstackupgrades$capTransfer(Slot slot, ItemStack stack) {
-        return ClickLimits.allowance(slot.getMaxStackSize(stack), stack);
+    private static boolean tbstackupgrades$inBackpackMenu(Object menu) {
+        return menu instanceof AbstractBackpackMenu;
     }
 
     @Inject(method = "clicked", at = @At("HEAD"))
     private void tbstackupgrades$beginClick(int slotId, int button, ContainerInput input, Player player,
                                             CallbackInfo ci) {
+        if (!tbstackupgrades$inBackpackMenu(this)) {
+            // Clears whatever a previous click left behind after an exception.
+            ClickLimits.endClick();
+            return;
+        }
+
         int budget = 0;
         if (input == ContainerInput.QUICK_MOVE && StackUpgradesConfig.shiftTransferLimit
                 && slotId >= 0 && slotId < this.slots.size()) {
@@ -106,7 +85,10 @@ public abstract class AbstractContainerMenuMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/inventory/Slot;tryRemove(IILnet/minecraft/world/entity/player/Player;)Ljava/util/Optional;"))
     private Optional<ItemStack> tbstackupgrades$clampPickup(Slot slot, int amount, int maxAmount, Player player) {
-        return slot.tryRemove(ClickLimits.clampPickup(amount, slot.getItem()), maxAmount, player);
+        int take = tbstackupgrades$inBackpackMenu(this)
+                ? ClickLimits.clampPickup(amount, slot.getItem())
+                : amount;
+        return slot.tryRemove(take, maxAmount, player);
     }
 
     /**
@@ -118,7 +100,10 @@ public abstract class AbstractContainerMenuMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/inventory/Slot;safeTake(IILnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack tbstackupgrades$clampSafeTake(Slot slot, int amount, int maxAmount, Player player) {
-        return slot.safeTake(ClickLimits.clampExtract(amount, slot.getItem()), maxAmount, player);
+        int take = tbstackupgrades$inBackpackMenu(this)
+                ? ClickLimits.clampExtract(amount, slot.getItem())
+                : amount;
+        return slot.safeTake(take, maxAmount, player);
     }
 
     /**
@@ -130,7 +115,8 @@ public abstract class AbstractContainerMenuMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/player/Inventory;setItem(ILnet/minecraft/world/item/ItemStack;)V"))
     private void tbstackupgrades$clampInventoryWrite(Inventory inventory, int slot, ItemStack stack) {
-        if (stack.isEmpty() || stack.getCount() <= stack.getMaxStackSize()) {
+        if (!tbstackupgrades$inBackpackMenu(this)
+                || stack.isEmpty() || stack.getCount() <= stack.getMaxStackSize()) {
             inventory.setItem(slot, stack);
             return;
         }
@@ -153,7 +139,8 @@ public abstract class AbstractContainerMenuMixin {
     private void tbstackupgrades$splitOversizedCarried(Player player, CallbackInfo ci) {
         AbstractContainerMenu self = (AbstractContainerMenu) (Object) this;
         ItemStack carried = self.getCarried();
-        if (carried.isEmpty() || carried.getCount() <= carried.getMaxStackSize()) {
+        if (!tbstackupgrades$inBackpackMenu(self)
+                || carried.isEmpty() || carried.getCount() <= carried.getMaxStackSize()) {
             return;
         }
 
