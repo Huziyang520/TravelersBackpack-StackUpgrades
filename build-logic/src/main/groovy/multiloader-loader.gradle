@@ -25,7 +25,9 @@ dependencies {
 // The common module may merge a per target source overlay into a generated directory. The
 // loader modules consume that directory through the commonJava configuration, so they have to
 // depend on the producing task explicitly (Gradle 8+ validates that).
-final def commonMerge = project(':common').tasks.matching { it.name == 'mergeTargetJava' }
+final def commonMerge = project(':common').tasks.matching {
+    it.name in ['mergeTargetJava', 'mergeTargetResources']
+}
 tasks.configureEach {
     if (name in ['compileJava', 'sourcesJar', 'javadoc', 'processResources']) {
         dependsOn commonMerge

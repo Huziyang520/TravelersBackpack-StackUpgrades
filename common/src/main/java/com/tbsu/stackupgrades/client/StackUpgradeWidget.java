@@ -13,6 +13,7 @@ import com.tiviacz.travelersbackpack.client.screens.widgets.UpgradeWidgetBase;
 import com.tiviacz.travelersbackpack.client.screens.widgets.WidgetBase;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
+import com.tbsu.stackupgrades.client.GuiMetrics;
 import com.tbsu.stackupgrades.upgrade.StackTier;
 import com.tbsu.stackupgrades.upgrade.StackUpgrade;
 import com.tbsu.stackupgrades.util.StackLimits;
@@ -33,7 +34,8 @@ public class StackUpgradeWidget extends UpgradeWidgetBase<StackUpgrade> {
 
     // Return type is the base type so callers never have to name this class.
     public static WidgetBase<?> create(BackpackScreen screen, StackUpgrade upgrade, int x, int y) {
-        return new StackUpgradeWidget(screen, upgrade, new Point(screen.getGuiLeft() + x, screen.getGuiTop() + y));
+        return new StackUpgradeWidget(screen, upgrade, new Point(GuiMetrics.left(screen) + x,
+                GuiMetrics.top(screen) + y));
     }
 
     @Override

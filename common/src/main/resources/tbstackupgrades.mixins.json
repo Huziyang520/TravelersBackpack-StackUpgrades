@@ -15,6 +15,7 @@
     "UpgradeManagerMixin"
   ],
   "client": [
+    "client.AbstractContainerScreenAccessor",
     "client.AbstractContainerScreenMixin",
     "client.BackpackScreenMixin",
     "client.GuiGraphicsExtractorMixin",

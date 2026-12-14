@@ -71,6 +71,20 @@ if (targetOverlay) {
         tasks.named('compileJava') { dependsOn mergeJava }
         tasks.named('sourcesJar') { dependsOn mergeJava }
     }
+    // Resources need the same treatment: a target may have to register an extra mixin
+    // (or replace a json) that only exists for its Minecraft version.
+    if (new File(overlayRoot, 'common/resources').directory) {
+        def mergedResources = layout.buildDirectory.dir('merged/resources')
+        def mergeResources = tasks.register('mergeTargetResources', Sync) {
+            from('src/main/resources')
+            from(new File(overlayRoot, 'common/resources'))
+            into mergedResources
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+        sourceSets.main.resources.setSrcDirs([mergedResources])
+        tasks.named('processResources') { dependsOn mergeResources }
+        tasks.named('sourcesJar') { dependsOn mergeResources }
+    }
 }
 
 artifacts {

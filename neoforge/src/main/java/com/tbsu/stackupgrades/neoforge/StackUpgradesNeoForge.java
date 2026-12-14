@@ -73,7 +73,7 @@ public final class StackUpgradesNeoForge {
     }
 
     private static void addCreativeTabEntries(BuildCreativeModeTabContentsEvent event) {
-        if (!event.getTabKey().equals(ModCreativeTabs.TRAVELERS_BACKPACK.getKey())) {
+        if (!event.getTabKey().identifier().equals(ModCreativeTabs.TRAVELERS_BACKPACK.getId())) {
             return;
         }
         ModItems.ALL.forEach(event::accept);

@@ -1,0 +1,20 @@
+plugins {
+    // 26.x line: Loom 1.19.x (needs Gradle 9.8+; 1.17.x parses the LWJGL version
+    // suffix "-mojang" of 26.4 as an integer), ModDevGradle 2.0.147 (compile base of common).
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.neoforged.moddev' version '2.0.147' apply false
+}
+
+// maven.neoforged.net 在本机无法握手（直连超时、走代理 TLS 中断），NeoForge 的
+// userdev 只能从镜像取。只代理 net.neoforged 组，其余依赖仍走各自原本的源。
+allprojects {
+    repositories {
+        maven {
+            name = 'BMCLAPI'
+            url = 'https://bmclapi2.bangbang93.com/maven'
+            content {
+                includeGroupByRegex 'net\\.neoforged.*'
+            }
+        }
+    }
+}
