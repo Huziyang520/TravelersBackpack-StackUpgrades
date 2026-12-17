@@ -1,13 +1,9 @@
 ![TBStackUpgrades](StackUpgrades.png)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-blue?style=flat-square&logo=github)](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades)
-[![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-brightgreen?style=flat-square&logo=github)](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues)
 [![License](https://img.shields.io/badge/License-LGPL--3.0%20OR%20MIT-yellow.svg?style=flat-square)](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades)
 
 ---
 
 # 🎒 Traveler's Backpack: Stack Upgrades
-
-*Authors*: Poluo_0, Huziyang520
 
 An addon mod for **[Traveler's Backpack](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)** (Fabric and NeoForge). This mod introduces **5 stack upgrade plugins** to the backpack's side panel, allowing you to multiply and boost item stack limits for individual slots inside the backpack.
 
@@ -98,19 +94,11 @@ This mod is dual-licensed under **LGPL-3.0-or-later OR MIT**:
 * Mixin Injection Layer: `LGPL-3.0-or-later OR MIT`
 * Remaining Code: `MIT`
 * Textures: `LGPL-3.0` (The plate outline textures are derived from the built-in upgrade icons of Traveler's Backpack; stack symbols and mod icons are custom-drawn for this mod).
-* **[Traveler's Backpack](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)** is licensed under [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html) and serves as a required prerequisite. This mod does not copy or bundle any of its code, textures, models, or language files. It is installed separately by players at runtime and communicates purely through its public API and Mixin injection points.
-
----
-
-## 🐛 Issue Tracker
-
-[https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues)
+* **[Traveler's Backpack](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)** is licensed under [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html). This mod does not copy or bundle any of its code, textures, models, or language files; it communicates purely through its public API and Mixin injection points.
 
 ---
 
 # 🎒 旅行者背包：堆叠升级
-
-*作者*：Poluo_0、Huziyang520
 
 为 **[旅行者背包 (Traveler's Backpack)](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)**（Fabric 与 NeoForge）打造的附属模组。本模组在背包侧栏新增了 **5 种堆叠升级插件**，放入后即可按倍率提升背包内单个格子的物品堆叠上限。
 
@@ -201,10 +189,18 @@ This mod is dual-licensed under **LGPL-3.0-or-later OR MIT**:
 * Mixin 注入层：`LGPL-3.0-or-later OR MIT`
 * 其余代码：`MIT`
 * 贴图：`LGPL-3.0`（贴图的板身轮廓取自旅行者背包自带的升级图标，堆叠符号与模组图标为本 MOD 自绘）
-* **[旅行者背包 (Traveler's Backpack)](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)** 采用 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)，是必需前置。本模组不复制、不打包其任何代码、贴图、模型或语言文件，运行时由玩家自行安装，只通过其公开 API 与 Mixin 注入点协作。
+* **[旅行者背包 (Traveler's Backpack)](https://www.curseforge.com/minecraft/mc-mods/travelers-backpack)** 采用 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)。本模组不复制、不打包其任何代码、贴图、模型或语言文件，只通过其公开 API 与 Mixin 注入点协作。
 
 ---
 
-## 🐛 问题反馈
-
-[https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues)
+> ## **Traveler's Backpack: Stack Upgrades**
+>
+> 🧩 **Prerequisites:** Traveler's Backpack; Forge Config API Port (Fabric)
+>
+> 🗂️ **Repository:** [Huziyang520/TravelersBackpack-StackUpgrades](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades)
+>
+> 🐛 **Issues:** [GitHub Issues](https://github.com/Huziyang520/TravelersBackpack-StackUpgrades/issues)
+>
+> 💬 **Backup feedback:** [issue.mengcai.online](https://issue.mengcai.online/)
+>
+> 👤 **Author:** Poluo_0, Huziyang520
