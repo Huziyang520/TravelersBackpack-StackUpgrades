@@ -4,6 +4,8 @@
   "package": "com.tbsu.stackupgrades.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BackpackStorageMixin",
+    "BackpackStorageViewMixin",
     "ItemStackHandlerMixin",
     "SlotItemHandlerMixin"
   ],

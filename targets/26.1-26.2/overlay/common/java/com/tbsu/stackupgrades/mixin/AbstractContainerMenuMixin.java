@@ -53,9 +53,19 @@ public abstract class AbstractContainerMenuMixin {
         return menu instanceof AbstractBackpackMenu;
     }
 
+    /** True while the click being handled is the F-key swap into the offhand slot. */
+    @Unique
+    private static final ThreadLocal<Boolean> tbstackupgrades$offhandSwap = new ThreadLocal<>();
+
+    /** Set when a swap left a remainder in the source slot; the following clear is skipped. */
+    @Unique
+    private static final ThreadLocal<Boolean> tbstackupgrades$swapKeepsRemainder = new ThreadLocal<>();
+
     @Inject(method = "clicked", at = @At("HEAD"))
     private void tbstackupgrades$beginClick(int slotId, int button, ContainerInput input, Player player,
                                             CallbackInfo ci) {
+        tbstackupgrades$offhandSwap.set(input == ContainerInput.SWAP && button == 40);
+        tbstackupgrades$swapKeepsRemainder.set(Boolean.FALSE);
         if (!tbstackupgrades$inBackpackMenu(this)) {
             // Clears whatever a previous click left behind after an exception.
             ClickLimits.endClick();
@@ -121,12 +131,33 @@ public abstract class AbstractContainerMenuMixin {
             return;
         }
 
+        if (Boolean.TRUE.equals(tbstackupgrades$offhandSwap.get()) && inventory.getItem(slot).isEmpty()) {
+            // The offhand can hold one vanilla stack: move that much and leave the rest in the slot.
+            int itemMax = Math.max(1, stack.getMaxStackSize());
+            inventory.setItem(slot, stack.copyWithCount(itemMax));
+            stack.setCount(stack.getCount() - itemMax);
+            tbstackupgrades$swapKeepsRemainder.set(Boolean.TRUE);
+            return;
+        }
+
         ItemStack remainder = stack.copy();
         int itemMax = Math.max(1, remainder.getMaxStackSize());
         inventory.setItem(slot, remainder.split(Math.min(itemMax, remainder.getCount())));
         if (!remainder.isEmpty()) {
             inventory.placeItemBackInInventory(remainder, true);
         }
+    }
+
+    /** A swap that left a remainder in the slot must not let vanilla clear that remainder. */
+    @Redirect(method = "doClick",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;setByPlayer(Lnet/minecraft/world/item/ItemStack;)V"))
+    private void tbstackupgrades$keepSwapRemainder(Slot slot, ItemStack newStack) {
+        if (Boolean.TRUE.equals(tbstackupgrades$swapKeepsRemainder.get())) {
+            tbstackupgrades$swapKeepsRemainder.set(Boolean.FALSE);
+            slot.setChanged();
+            return;
+        }
+        slot.setByPlayer(newStack);
     }
 
     /**
