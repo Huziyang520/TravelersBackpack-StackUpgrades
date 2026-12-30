@@ -213,7 +213,7 @@ public abstract class AbstractContainerMenuMixin {
         int itemMax = Math.max(1, stack.getMaxStackSize());
         ItemStack offhand = inventory.getItem(slot);
 
-        if (!offhand.isEmpty() && ItemStack.isSameItemSameComponents(offhand, stack)) {
+        if (!offhand.isEmpty() && ItemStack.isSameItemSameTags(offhand, stack)) {
             int moved = Math.min(itemMax - offhand.getCount(), stack.getCount());
             if (moved > 0) {
                 inventory.setItem(slot, offhand.copyWithCount(offhand.getCount() + moved));
