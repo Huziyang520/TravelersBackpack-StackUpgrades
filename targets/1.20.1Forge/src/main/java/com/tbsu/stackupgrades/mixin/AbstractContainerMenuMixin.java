@@ -190,12 +190,8 @@ public abstract class AbstractContainerMenuMixin {
             return;
         }
 
-        if (Boolean.TRUE.equals(tbstackupgrades$offhandSwap.get()) && inventory.getItem(slot).isEmpty()) {
-            // The offhand can hold one vanilla stack: move that much and leave the rest in the slot.
-            int itemMax = Math.max(1, stack.getMaxStackSize());
-            inventory.setItem(slot, stack.copyWithCount(itemMax));
-            stack.setCount(stack.getCount() - itemMax);
-            tbstackupgrades$swapKeepsRemainder.set(Boolean.TRUE);
+        if (Boolean.TRUE.equals(tbstackupgrades$offhandSwap.get())) {
+            tbstackupgrades$clampOffhandSwap(inventory, slot, stack);
             return;
         }
 
@@ -205,6 +201,34 @@ public abstract class AbstractContainerMenuMixin {
         if (!remainder.isEmpty()) {
             inventory.placeItemBackInInventory(remainder);
         }
+    }
+
+    /**
+     * The offhand holds one vanilla stack at most. An oversized source keeps its
+     * remainder in place: a matching offhand stack is topped up, otherwise the
+     * previous offhand stack goes back to the player inventory.
+     */
+    @Unique
+    private void tbstackupgrades$clampOffhandSwap(Inventory inventory, int slot, ItemStack stack) {
+        int itemMax = Math.max(1, stack.getMaxStackSize());
+        ItemStack offhand = inventory.getItem(slot);
+
+        if (!offhand.isEmpty() && ItemStack.isSameItemSameComponents(offhand, stack)) {
+            int moved = Math.min(itemMax - offhand.getCount(), stack.getCount());
+            if (moved > 0) {
+                inventory.setItem(slot, offhand.copyWithCount(offhand.getCount() + moved));
+                stack.setCount(stack.getCount() - moved);
+            }
+            tbstackupgrades$swapKeepsRemainder.set(Boolean.TRUE);
+            return;
+        }
+
+        if (!offhand.isEmpty()) {
+            inventory.placeItemBackInInventory(offhand.copy());
+        }
+        inventory.setItem(slot, stack.copyWithCount(itemMax));
+        stack.setCount(stack.getCount() - itemMax);
+        tbstackupgrades$swapKeepsRemainder.set(Boolean.TRUE);
     }
 
     /** A swap that left a remainder in the slot must not let vanilla clear that remainder. */
